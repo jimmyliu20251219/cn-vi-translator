@@ -53,7 +53,10 @@ function App() {
       });
       if (!response.ok) throw new Error((await response.json()).error?.message ?? "翻译请求失败");
       const data = await response.json();
-      setResult(data.output_text ?? "未收到翻译结果。");
+      const translated = data.output?.flatMap((item: { content?: { type: string; text?: string }[] }) => item.content ?? [])
+        .filter((item: { type: string }) => item.type === "output_text")
+        .map((item: { text?: string }) => item.text ?? "").join("");
+      setResult(translated || "未收到翻译结果。");
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "翻译失败，请稍后重试。");
     } finally { setLoading(false); }
